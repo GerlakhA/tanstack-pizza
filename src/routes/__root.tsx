@@ -3,14 +3,16 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { scan } from 'react-scan'
 
-import Header from '../components/Header'
-
+import { Categories } from '@/components/Categories'
+import { Header } from '@/components/Header'
+import { getCategories } from '@/data/categories'
 import { authClient } from '@/lib/auth-client'
 import { useEffect } from 'react'
 import { Toaster } from 'sonner'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
+  loader: async () => await getCategories(),
   head: () => ({
     meta: [
       {
@@ -41,6 +43,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = authClient.useSession()
+  const categories = Route.useLoaderData()
 
   useEffect(() => {
     // Make sure to run this only after hydration
@@ -55,6 +58,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {session?.user && <Header />}
+        {session?.user && (
+          <div className="sticky w-full top-0 shadow-md bg-white p-4">
+            <h2 className="font-bold text-4xl ml-8">Все пиццы</h2>
+
+            <div className="flex items-center justify-between ">
+              <Categories categories={categories} />
+            </div>
+          </div>
+        )}
         <Toaster />
         {children}
         <TanStackDevtools
